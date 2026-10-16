@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import BackupSection from '../components/BackupSection'
 import MemberEditor from '../components/MemberEditor'
 import RuleForm from '../components/RuleForm'
 import { db } from '../db/db'
@@ -79,10 +80,7 @@ export default function SettingsPage() {
         ))}
       </section>
 
-      <section className="card muted">
-        <h2>バックアップ</h2>
-        <p>このあとの段階で追加します。</p>
-      </section>
+      <BackupSection />
 
       {editingMember && members && (
         <MemberEditor

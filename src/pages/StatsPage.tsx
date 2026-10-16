@@ -2,7 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../db/db'
 import type { PlayerCount } from '../db/types'
+import { statsCsv } from '../logic/csv'
+import { today } from '../logic/date'
 import { formatPoint } from '../logic/points'
+import { saveFile } from '../logic/saveFile'
 import { calcStats, yearsOf, type MemberStats } from '../logic/stats'
 
 interface Column {
@@ -66,6 +69,11 @@ export default function StatsPage() {
     if (va === null || vb === null) return va === null ? (vb === null ? 0 : 1) : -1
     return sort.ascending ? va - vb : vb - va
   })
+
+  const exportCsv = () => {
+    const period = year === null ? '通算' : `${year}年`
+    saveFile(`成績一覧_${players}人打ち_${period}_${today()}.csv`, statsCsv(sorted, nameOf, players), 'text/csv')
+  }
 
   const changeSort = (column: Column) => {
     if (column.key === sort.key) setSort({ key: column.key, ascending: !sort.ascending })
@@ -133,6 +141,12 @@ export default function StatsPage() {
           </div>
           <p className="hint sheet-hint">項目名をタップすると並べ替えできます。表は横にスクロールできます</p>
         </section>
+      )}
+
+      {sorted.length > 0 && (
+        <button type="button" className="secondary wide" onClick={exportCsv}>
+          この成績一覧をCSVで書き出す
+        </button>
       )}
     </div>
   )

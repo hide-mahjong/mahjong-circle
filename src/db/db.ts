@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { makeBackup, type BackupData } from '../logic/backup'
 import { defaultRuleSettings } from '../logic/rules'
 import type { Day, Hanchan, Member, Rule } from './types'
 
@@ -80,6 +81,27 @@ export async function mergeMembers(sourceId: number, targetId: number): Promise<
     }
     await db.members.delete(sourceId)
     return {}
+  })
+}
+
+/** 全データをバックアップ用にまとめる */
+export async function exportAll(): Promise<BackupData> {
+  return makeBackup({
+    rules: await db.rules.toArray(),
+    members: await db.members.toArray(),
+    days: await db.days.toArray(),
+    hanchans: await db.hanchans.toArray(),
+  })
+}
+
+/** 全データをバックアップの内容に置き換える */
+export async function restoreAll(data: BackupData) {
+  await db.transaction('rw', db.rules, db.members, db.days, db.hanchans, async () => {
+    await Promise.all([db.rules.clear(), db.members.clear(), db.days.clear(), db.hanchans.clear()])
+    await db.rules.bulkAdd(data.rules)
+    await db.members.bulkAdd(data.members)
+    await db.days.bulkAdd(data.days)
+    await db.hanchans.bulkAdd(data.hanchans)
   })
 }
 
