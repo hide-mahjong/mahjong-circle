@@ -16,6 +16,12 @@
 - `npm run dev` — 開発用サーバーを起動（PCと同じWi-Fiの iPhone からも開ける）
 - `npm run build` — 型チェックをして、公開用ファイルを `dist/` に作る
 - `npm test` — ポイント計算などの自動テストを実行する
+- `npm run icons` — `public/icon.svg` からアイコン画像を作り直す
+
+## 公開
+
+- main ブランチを GitHub に push すると、GitHub Actions（`.github/workflows/deploy.yml`）がテスト・ビルドして GitHub Pages に公開する
+- 公開先のパスは `/mahjong-circle/`（`vite.config.ts` の `base`）。リポジトリ名を変えたらここも変える
 
 ## 作業のルール
 
