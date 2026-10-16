@@ -1,40 +1,43 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import DaySheet from '../components/DaySheet'
 import { db } from '../db/db'
-import { SEAT_WINDS } from '../logic/rules'
+import { formatDate } from '../logic/date'
 
-// 段階1では保存できたことの確認用。ポイント表示・修正・削除は段階2で追加する
 export default function HistoryPage() {
-  const games = useLiveQuery(() => db.games.orderBy('date').reverse().toArray(), [])
+  const days = useLiveQuery(() => db.days.orderBy('date').reverse().toArray(), [])
+  const hanchans = useLiveQuery(() => db.hanchans.toArray(), [])
   const members = useLiveQuery(() => db.members.toArray(), [])
-  const nameOf = (id: number) => members?.find((m) => m.id === id)?.name ?? '?'
+  const [openDayId, setOpenDayId] = useState<number | null>(null)
 
-  if (games && games.length === 0) {
-    return <p className="card muted">まだ対局がありません。</p>
+  if (openDayId !== null) {
+    return (
+      <div>
+        <button type="button" className="secondary back-btn" onClick={() => setOpenDayId(null)}>
+          ← 一覧に戻る
+        </button>
+        <DaySheet dayId={openDayId} onDeleted={() => setOpenDayId(null)} />
+      </div>
+    )
   }
+
+  if (!days || !hanchans || !members) return null
+  if (days.length === 0) return <p className="card muted">まだ成績表がありません。</p>
+
+  const nameOf = (id: number) => members.find((m) => m.id === id)?.name ?? '?'
 
   return (
     <div>
-      {games?.map((g) => (
-        <section key={g.id} className="card">
+      {days.map((d) => (
+        <button key={d.id} type="button" className="card history-item" onClick={() => setOpenDayId(d.id!)}>
           <div className="game-head">
-            <span>{g.date.replaceAll('-', '/')}</span>
+            <span>{formatDate(d.date)}</span>
             <span className="muted-text">
-              {g.players}人打ち／{g.ruleName}
-              {g.kyotaku > 0 && `／供託${g.kyotaku}本`}
+              {d.ruleName}／{hanchans.filter((h) => h.dayId === d.id).length}回戦
             </span>
           </div>
-          <table className="game-table">
-            <tbody>
-              {g.seats.map((s, i) => (
-                <tr key={i}>
-                  <td className="seat-wind-cell">{SEAT_WINDS[i]}</td>
-                  <td>{nameOf(s.memberId)}</td>
-                  <td className="num">{s.score.toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+          <div className="muted-text">{d.memberIds.map(nameOf).join('、')}</div>
+        </button>
       ))}
     </div>
   )

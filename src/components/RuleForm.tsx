@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import { db } from '../db/db'
 import type { PlayerCount, Rounding, Rule, TobiReceiver } from '../db/types'
-import { calcOka, defaultRuleSettings, parseInteger, parseUmaShorthand, ROUNDING_LABELS, sum } from '../logic/rules'
+import {
+  calcOka,
+  CHIP_OPTIONS,
+  defaultRuleSettings,
+  parseInteger,
+  parseUmaShorthand,
+  RATE_OPTIONS,
+  ROUNDING_LABELS,
+  sum,
+} from '../logic/rules'
 import SignedNumberInput from './SignedNumberInput'
 
 interface Props {
@@ -26,6 +35,8 @@ export default function RuleForm({ initial, newPlayers = 4, onDone }: Props) {
   const [tobiPrize, setTobiPrize] = useState(String(base.tobiPrize))
   const [tobiReceiver, setTobiReceiver] = useState<TobiReceiver>(base.tobiReceiver)
   const [zeroIsTobi, setZeroIsTobi] = useState(base.zeroIsTobi)
+  const [rate, setRate] = useState(base.rate)
+  const [chipValue, setChipValue] = useState(base.chipValue)
   const [errors, setErrors] = useState<string[]>([])
 
   const start = parseInteger(startPoints)
@@ -72,6 +83,8 @@ export default function RuleForm({ initial, newPlayers = 4, onDone }: Props) {
       tobiPrize: prize ?? base.tobiPrize,
       tobiReceiver,
       zeroIsTobi,
+      rate,
+      chipValue,
     }
     if (initial?.id !== undefined) {
       await db.rules.put({ ...rule, id: initial.id })
@@ -165,6 +178,29 @@ export default function RuleForm({ initial, newPlayers = 4, onDone }: Props) {
           </>
         )}
       </fieldset>
+
+      <div className="row-2">
+        <label className="field">
+          <span>レート</span>
+          <select value={rate} onChange={(e) => setRate(Number(e.target.value))}>
+            {RATE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>チップ</span>
+          <select value={chipValue} onChange={(e) => setChipValue(Number(e.target.value))}>
+            {CHIP_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       {errors.length > 0 && (
         <ul className="errors">

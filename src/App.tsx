@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import GameForm from './components/GameForm'
 import HistoryPage from './pages/HistoryPage'
+import InputPage from './pages/InputPage'
 import SettingsPage from './pages/SettingsPage'
 
 const TABS = [
@@ -19,7 +19,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">{TABS.find((t) => t.id === tab)!.label}</header>
       <main className="app-main">
-        {tab === 'input' && <GameForm />}
+        {tab === 'input' && <InputPage />}
         {tab === 'history' && <HistoryPage />}
         {tab === 'stats' && <p className="card muted">成績は段階3で追加します。</p>}
         {tab === 'settings' && <SettingsPage />}

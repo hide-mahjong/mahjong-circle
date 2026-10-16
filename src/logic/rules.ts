@@ -7,6 +7,27 @@ export const ROUNDING_LABELS = {
   'gosha-rokunyu': '五捨六入',
 } as const
 
+export const RATE_OPTIONS = [
+  { value: 0, label: 'ノーレート' },
+  { value: 50, label: 'テンゴ（千点50G）' },
+  { value: 100, label: 'テンピン（千点100G）' },
+]
+
+export const CHIP_OPTIONS = [
+  { value: 0, label: 'なし' },
+  { value: 50, label: '1枚50G' },
+  { value: 100, label: '1枚100G' },
+  { value: 200, label: '1枚200G' },
+]
+
+export function rateLabel(rate: number): string {
+  return RATE_OPTIONS.find((o) => o.value === rate)?.label.replace(/（.*）/, '') ?? `1ポイント${rate}G`
+}
+
+export function chipLabel(chipValue: number): string {
+  return chipValue === 0 ? 'チップなし' : `チップ1枚${chipValue}G`
+}
+
 export function defaultRuleSettings(players: PlayerCount): RuleSettings {
   if (players === 4) {
     return {
@@ -19,6 +40,8 @@ export function defaultRuleSettings(players: PlayerCount): RuleSettings {
       tobiPrize: 10,
       tobiReceiver: 'tobashita',
       zeroIsTobi: false,
+      rate: 0,
+      chipValue: 0,
     }
   }
   return {
@@ -31,6 +54,8 @@ export function defaultRuleSettings(players: PlayerCount): RuleSettings {
     tobiPrize: 10,
     tobiReceiver: 'tobashita',
     zeroIsTobi: false,
+    rate: 0,
+    chipValue: 0,
   }
 }
 
@@ -46,6 +71,8 @@ export function toSettings(rule: Rule): RuleSettings {
     tobiPrize: rule.tobiPrize,
     tobiReceiver: rule.tobiReceiver,
     zeroIsTobi: rule.zeroIsTobi,
+    rate: rule.rate,
+    chipValue: rule.chipValue,
   }
 }
 

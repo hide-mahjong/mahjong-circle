@@ -3,7 +3,7 @@ import { useState } from 'react'
 import RuleForm from '../components/RuleForm'
 import { db } from '../db/db'
 import type { PlayerCount, Rule } from '../db/types'
-import { calcOka, ROUNDING_LABELS } from '../logic/rules'
+import { calcOka, chipLabel, rateLabel, ROUNDING_LABELS } from '../logic/rules'
 
 type Editing = { rule: Rule } | { newPlayers: PlayerCount } | null
 
@@ -22,7 +22,7 @@ export default function SettingsPage() {
   }
 
   const remove = async (rule: Rule) => {
-    if (!confirm(`ルール「${rule.name}」を削除しますか？\n（保存済みの対局には影響しません）`)) return
+    if (!confirm(`ルール「${rule.name}」を削除しますか？\n（保存済みの対局日には影響しません）`)) return
     await db.rules.delete(rule.id!)
   }
 
@@ -38,7 +38,8 @@ export default function SettingsPage() {
                 <div className="rule-name">{r.name}</div>
                 <div className="rule-summary">
                   {r.startPoints}点持ち {r.returnPoints}点返し／オカ+{calcOka(r)}／ウマ {r.uma.join('・')}／
-                  {ROUNDING_LABELS[r.rounding]}／トビ賞{r.tobiEnabled ? `${r.tobiPrize}` : '無し'}
+                  {ROUNDING_LABELS[r.rounding]}／トビ賞{r.tobiEnabled ? `${r.tobiPrize}` : '無し'}／{rateLabel(r.rate)}／
+                  {chipLabel(r.chipValue)}
                 </div>
                 <div className="actions">
                   <button type="button" className="secondary" onClick={() => remove(r)}>
