@@ -49,6 +49,40 @@ export async function deleteDay(dayId: number) {
   })
 }
 
+/**
+ * メンバーを統合する（source の対局・チップを target に移して、source を削除する）。
+ * 同じ対局日に2人とも参加している場合は別人なので統合しない。そのときはその日付を返す
+ */
+export async function mergeMembers(sourceId: number, targetId: number): Promise<{ conflictDate?: string }> {
+  return db.transaction('rw', db.days, db.hanchans, db.members, async () => {
+    const days = (await db.days.toArray()).filter((d) => d.memberIds.includes(sourceId))
+    const conflict = days.find((d) => d.memberIds.includes(targetId))
+    if (conflict) return { conflictDate: conflict.date }
+
+    const swap = (id: number) => (id === sourceId ? targetId : id)
+    for (const day of days) {
+      const chips = { ...day.chips }
+      if (sourceId in chips) {
+        chips[targetId] = chips[sourceId]
+        delete chips[sourceId]
+      }
+      await db.days.update(day.id!, { memberIds: day.memberIds.map(swap), chips })
+      const hanchans = await db.hanchans.where('dayId').equals(day.id!).toArray()
+      for (const h of hanchans) {
+        await db.hanchans.update(h.id!, {
+          results: h.results.map((r) => ({ ...r, memberId: swap(r.memberId) })),
+          tobi: h.tobi.map((t) => ({
+            memberId: swap(t.memberId),
+            byMemberId: t.byMemberId === null ? null : swap(t.byMemberId),
+          })),
+        })
+      }
+    }
+    await db.members.delete(sourceId)
+    return {}
+  })
+}
+
 /** 名前からメンバーIDを探し、いなければ新しく登録する */
 export async function findOrAddMember(name: string): Promise<number> {
   const existing = await db.members.where('name').equals(name).first()

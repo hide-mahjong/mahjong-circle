@@ -1,15 +1,21 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import MemberEditor from '../components/MemberEditor'
 import RuleForm from '../components/RuleForm'
 import { db } from '../db/db'
-import type { PlayerCount, Rule } from '../db/types'
+import type { Member, PlayerCount, Rule } from '../db/types'
 import { calcOka, chipLabel, rateLabel, ROUNDING_LABELS } from '../logic/rules'
 
 type Editing = { rule: Rule } | { newPlayers: PlayerCount } | null
 
 export default function SettingsPage() {
   const rules = useLiveQuery(() => db.rules.toArray(), [])
+  const members = useLiveQuery(() => db.members.orderBy('name').toArray(), [])
+  const days = useLiveQuery(() => db.days.toArray(), [])
   const [editing, setEditing] = useState<Editing>(null)
+  const [editingMember, setEditingMember] = useState<Member | null>(null)
+
+  const dayCountOf = (memberId: number) => days?.filter((d) => d.memberIds.includes(memberId)).length ?? 0
 
   if (editing) {
     return (
@@ -57,10 +63,35 @@ export default function SettingsPage() {
         </section>
       ))}
 
+      <section className="card">
+        <h2>メンバー</h2>
+        {members && members.length === 0 && <p className="hint">まだメンバーがいません。成績表を作ると登録されます</p>}
+        {members?.map((m) => (
+          <div key={m.id} className="member-item">
+            <div>
+              <div className="member-name">{m.name}</div>
+              <div className="muted-text">{dayCountOf(m.id!)}日参加</div>
+            </div>
+            <button type="button" className="secondary" onClick={() => setEditingMember(m)}>
+              修正
+            </button>
+          </div>
+        ))}
+      </section>
+
       <section className="card muted">
-        <h2>メンバー管理・バックアップ</h2>
+        <h2>バックアップ</h2>
         <p>このあとの段階で追加します。</p>
       </section>
+
+      {editingMember && members && (
+        <MemberEditor
+          member={editingMember}
+          members={members}
+          dayCount={dayCountOf(editingMember.id!)}
+          onClose={() => setEditingMember(null)}
+        />
+      )}
     </div>
   )
 }

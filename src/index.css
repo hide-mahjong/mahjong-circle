@@ -517,6 +517,41 @@ h2 {
   margin: 8px 12px;
 }
 
+.stats thead th {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.stats thead th.sorted {
+  color: var(--accent);
+}
+
+.stats .stats-name {
+  max-width: 6em;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: bold;
+  text-overflow: ellipsis;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.member-item:last-of-type {
+  border-bottom: none;
+}
+
+.member-name {
+  font-weight: bold;
+}
+
 .back-btn {
   margin-bottom: 12px;
 }

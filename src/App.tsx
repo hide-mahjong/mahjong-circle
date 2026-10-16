@@ -2,6 +2,7 @@ import { useState } from 'react'
 import HistoryPage from './pages/HistoryPage'
 import InputPage from './pages/InputPage'
 import SettingsPage from './pages/SettingsPage'
+import StatsPage from './pages/StatsPage'
 
 const TABS = [
   { id: 'input', label: '入力' },
@@ -21,7 +22,7 @@ export default function App() {
       <main className="app-main">
         {tab === 'input' && <InputPage />}
         {tab === 'history' && <HistoryPage />}
-        {tab === 'stats' && <p className="card muted">成績は段階3で追加します。</p>}
+        {tab === 'stats' && <StatsPage />}
         {tab === 'settings' && <SettingsPage />}
       </main>
       <nav className="tab-bar">
