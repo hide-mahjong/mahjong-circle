@@ -82,6 +82,8 @@ export default function SettingsPage() {
 
       <BackupSection />
 
+      <p className="app-version">サークル戦集計 バージョン {__APP_VERSION__}</p>
+
       {editingMember && members && (
         <MemberEditor
           member={editingMember}

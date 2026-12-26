@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import InstallGuide from './components/InstallGuide'
 import HistoryPage from './pages/HistoryPage'
 import InputPage from './pages/InputPage'
 import SettingsPage from './pages/SettingsPage'
@@ -20,6 +21,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">{TABS.find((t) => t.id === tab)!.label}</header>
       <main className="app-main">
+        <InstallGuide />
         {tab === 'input' && <InputPage />}
         {tab === 'history' && <HistoryPage />}
         {tab === 'stats' && <StatsPage />}

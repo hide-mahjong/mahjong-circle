@@ -19,7 +19,20 @@ export default function InputPage() {
     view.kind === 'day' ? view.dayId : view.kind === 'auto' && latest?.date === today() ? latest.id! : null
 
   if (dayId === null) {
-    return <NewDayForm onCreated={(id) => setView({ kind: 'day', dayId: id })} />
+    return (
+      <div>
+        {latest === null && (
+          <section className="card">
+            <h2>はじめに</h2>
+            <p className="hint">
+              入力を始める前に、設定タブでウマ・レート・チップなどのルールを確認してください（最初はノーレート・チップなしです）。
+              データはこの端末の中だけに保存されます。ときどき設定タブからバックアップを書き出してください
+            </p>
+          </section>
+        )}
+        <NewDayForm onCreated={(id) => setView({ kind: 'day', dayId: id })} />
+      </div>
+    )
   }
 
   return (

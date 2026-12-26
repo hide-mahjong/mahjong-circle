@@ -1,11 +1,14 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import pkg from './package.json' with { type: 'json' }
 
 export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages では https://<ユーザー名>.github.io/mahjong-circle/ で公開するので、
   // 開発用サーバー以外（公開用ファイルの作成・その確認）では /mahjong-circle/ を基準にする
   base: command === 'serve' && !isPreview ? '/' : '/mahjong-circle/',
+  // 設定タブに表示するバージョン
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({

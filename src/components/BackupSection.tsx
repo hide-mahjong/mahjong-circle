@@ -32,11 +32,15 @@ export default function BackupSection() {
 
   const exportJson = async () => {
     const data = await exportAll()
-    await saveFile(`mahjong-circle-backup-${today()}.json`, JSON.stringify(data), 'application/json')
-    writeLastBackup(today())
-    setLastBackup(today())
     setMessage('')
     setError('')
+    const saved = await saveFile(`mahjong-circle-backup-${today()}.json`, JSON.stringify(data), 'application/json')
+    if (!saved) {
+      setError('書き出しを中止しました。バックアップは保存されていません')
+      return
+    }
+    writeLastBackup(today())
+    setLastBackup(today())
   }
 
   const importJson = async (file: File) => {
@@ -68,7 +72,7 @@ export default function BackupSection() {
     <section className="card">
       <h2>バックアップ</h2>
       <p className="hint">
-        機種変更や故障に備えて、ときどき書き出して「ファイル」アプリやiCloud Driveに保存しておいてください。
+        機種変更や故障に備えて、ときどき書き出して「ファイル」アプリやiCloud Drive、Googleドライブなどに保存しておいてください。
         <br />
         最後に書き出した日：{lastBackup ? formatDate(lastBackup) : 'まだありません'}
       </p>
