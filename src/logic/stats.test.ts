@@ -3,7 +3,7 @@ import type { Day, Hanchan } from '../db/types'
 import { defaultRuleSettings } from './rules'
 import { calcStats, yearsOf } from './stats'
 
-const rule4 = { ...defaultRuleSettings(4), tobiEnabled: false }
+const rule4 = { ...defaultRuleSettings(4), tobiEnabled: false, chipValue: 100 }
 const A = 1
 const B = 2
 const C = 3

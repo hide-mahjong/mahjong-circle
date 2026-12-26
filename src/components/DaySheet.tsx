@@ -2,10 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db, deleteDay, findOrAddMember } from '../db/db'
 import type { Hanchan } from '../db/types'
+import { needsTobiChoice } from '../logic/dayRule'
 import { formatDate } from '../logic/date'
 import { calcDayTotals, calcHanchan, formatMoney, formatPoint } from '../logic/points'
 import { chipLabel, rateLabel, sum } from '../logic/rules'
 import ChipEditor from './ChipEditor'
+import DayRuleEditor from './DayRuleEditor'
 import HanchanEditor from './HanchanEditor'
 
 interface Props {
@@ -14,7 +16,7 @@ interface Props {
   onDeleted: () => void
 }
 
-type Editing = { kind: 'hanchan'; hanchan?: Hanchan; number: number } | { kind: 'chips' } | null
+type Editing = { kind: 'hanchan'; hanchan?: Hanchan; number: number } | { kind: 'chips' } | { kind: 'rule' } | null
 
 /** 1日分の成績表 */
 export default function DaySheet({ dayId, onDeleted }: Props) {
@@ -37,6 +39,7 @@ export default function DaySheet({ dayId, onDeleted }: Props) {
   const showChips = rule.chipValue > 0
   const showMoney = rule.rate > 0 || showChips
   const chipTotal = sum(totals.map((t) => t.chips))
+  const tobiMissing = hanchans.flatMap((h, i) => (needsTobiChoice(h, rule) ? [i + 1] : []))
   const playedIds = new Set(hanchans.flatMap((h) => h.results.map((r) => r.memberId)))
 
   const addParticipant = async () => {
@@ -80,6 +83,9 @@ export default function DaySheet({ dayId, onDeleted }: Props) {
           {day.ruleName.includes('人打ち') ? '' : `（${day.players}人打ち）`}／{rateLabel(rule.rate)}／
           {chipLabel(rule.chipValue)}
         </div>
+        <button type="button" className="secondary wide day-rule-btn" onClick={() => setEditing({ kind: 'rule' })}>
+          ルールを変更
+        </button>
       </section>
 
       <section className="card sheet-card">
@@ -150,6 +156,11 @@ export default function DaySheet({ dayId, onDeleted }: Props) {
           回戦{showChips ? '・チップ' : ''}の行をタップすると修正できます
         </p>
         {showChips && chipTotal !== 0 && <p className="warning">チップの合計が {chipTotal} 枚です（本来は0枚）</p>}
+        {tobiMissing.length > 0 && (
+          <p className="warning">
+            {tobiMissing.join('・')}回戦は飛ばした人が未選択なので、トビ賞が入っていません。行をタップして選んでください
+          </p>
+        )}
       </section>
 
       <button
@@ -204,6 +215,7 @@ export default function DaySheet({ dayId, onDeleted }: Props) {
           onClose={() => setEditing(null)}
         />
       )}
+      {editing?.kind === 'rule' && <DayRuleEditor day={day} hanchans={hanchans} onClose={() => setEditing(null)} />}
       {editing?.kind === 'chips' && <ChipEditor day={day} nameOf={nameOf} onClose={() => setEditing(null)} />}
     </div>
   )

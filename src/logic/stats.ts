@@ -59,7 +59,8 @@ export function calcStats(days: Day[], hanchans: Hanchan[], filter: StatsFilter)
     for (const memberId of day.memberIds) {
       const s = get(memberId)
       s.days += 1
-      s.chips += day.chips[memberId] ?? 0
+      // 途中でチップなしのルールに変えた日は、入力済みの枚数を数えない
+      if (day.rule.chipValue > 0) s.chips += day.chips[memberId] ?? 0
     }
     for (const h of hanchans.filter((h) => h.dayId === day.id)) {
       for (const r of calcHanchan(h, day.rule)) {

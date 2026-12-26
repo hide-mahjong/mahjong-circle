@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { makeBackup, type BackupData } from '../logic/backup'
+import { adjustTobi } from '../logic/dayRule'
 import { defaultRuleSettings } from '../logic/rules'
 import type { Day, Hanchan, Member, Rule } from './types'
 
@@ -41,6 +42,19 @@ db.on('populate', (tx) => {
     { name: '標準（3人打ち）', ...defaultRuleSettings(3) },
   ])
 })
+
+/** 成績表のルールを変更し、入力済みの回戦のトビの記録も新しいルールに合わせる */
+export async function changeDayRule(dayId: number, change: Pick<Day, 'ruleId' | 'ruleName' | 'rule'>) {
+  await db.transaction('rw', db.days, db.hanchans, async () => {
+    await db.days.update(dayId, change)
+    await db.hanchans
+      .where('dayId')
+      .equals(dayId)
+      .modify((h) => {
+        h.tobi = adjustTobi(h, change.rule)
+      })
+  })
+}
 
 /** 対局日と、その日の回戦をまとめて削除する */
 export async function deleteDay(dayId: number) {

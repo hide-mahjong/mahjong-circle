@@ -435,6 +435,10 @@ h2 {
   font-weight: bold;
 }
 
+.day-rule-btn {
+  margin-top: 8px;
+}
+
 .sheet-card {
   padding: 8px 0;
 }

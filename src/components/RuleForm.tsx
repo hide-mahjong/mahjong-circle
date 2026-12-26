@@ -18,10 +18,12 @@ interface Props {
   initial?: Rule
   /** 新しく作るときの人数 */
   newPlayers?: PlayerCount
+  /** 保存先を変えるときに渡す。省略すると設定画面のルールとして保存する */
+  onSave?: (rule: Rule) => void | Promise<void>
   onDone: () => void
 }
 
-export default function RuleForm({ initial, newPlayers = 4, onDone }: Props) {
+export default function RuleForm({ initial, newPlayers = 4, onSave, onDone }: Props) {
   const base = initial ?? { name: '', ...defaultRuleSettings(newPlayers) }
   const players = base.players
 
@@ -85,6 +87,10 @@ export default function RuleForm({ initial, newPlayers = 4, onDone }: Props) {
       zeroIsTobi,
       rate,
       chipValue,
+    }
+    if (onSave) {
+      await onSave(rule)
+      return
     }
     if (initial?.id !== undefined) {
       await db.rules.put({ ...rule, id: initial.id })
